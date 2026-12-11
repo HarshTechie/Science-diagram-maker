@@ -1,0 +1,5 @@
+{
+  "generatedAt": null,
+  "note": "No generation run has been performed yet. Run `npm run generate:initial` with GEMINI_API_KEY set.",
+  "results": []
+}
