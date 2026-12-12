@@ -1,7 +1,32 @@
 import type { ConceptSummary, DiagramResult, ResultsFile } from '../types';
 
-/** Base URL for the API. Empty in development (Vite proxy); set VITE_API_URL in production. */
-const BASE = import.meta.env.VITE_API_URL ?? '';
+/**
+ * Turns VITE_API_URL into the backend origin. Tolerates the common mistakes that otherwise
+ * produce 404s: surrounding spaces, a trailing slash (→ //api/...), a trailing /api
+ * (→ /api/api/...) and a missing scheme (→ a path on the frontend's own domain).
+ * Empty means "same origin": in development the Vite proxy forwards /api to localhost:8080.
+ */
+export function resolveApiBase(raw: string | undefined): string {
+  let base = (raw ?? '').trim().replace(/\/+$/, '');
+  base = base.replace(/\/api$/i, '');
+  if (base && !/^https?:\/\//i.test(base)) base = `https://${base}`;
+  return base;
+}
+
+export const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
+
+/** Builds the full URL for an API path such as "/results" or "results". Always exactly one /api/ prefix. */
+export function apiUrl(path: string, base: string = API_BASE): string {
+  return `${base}/api/${path.replace(/^\/+/, '')}`;
+}
+
+if (import.meta.env.PROD && !API_BASE) {
+  // Vite inlines VITE_* values at build time. Without it, /api/* goes to the frontend host and 404s.
+  console.error(
+    '[api] VITE_API_URL was not set when this bundle was built, so API calls go to this site and will fail. ' +
+      'Set VITE_API_URL to the backend origin in the hosting provider and rebuild.',
+  );
+}
 
 export class ApiError extends Error {
   constructor(message: string, public status: number) {
@@ -12,15 +37,26 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 90_000);
+  const url = apiUrl(path);
   try {
-    const response = await fetch(`${BASE}/api${path}`, {
+    const response = await fetch(url, {
       ...init,
       headers: { 'Content-Type': 'application/json', ...init?.headers },
       signal: controller.signal,
     });
-    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    const text = await response.text();
+    let body: ({ error?: string } & Record<string, unknown>) | null = null;
+    try {
+      body = text ? (JSON.parse(text) as { error?: string }) : null;
+    } catch {
+      body = null;
+    }
     if (!response.ok) {
-      throw new ApiError(body.error ?? `Request failed with HTTP ${response.status}.`, response.status);
+      throw new ApiError(body?.error ?? `Request to ${url} failed with HTTP ${response.status}.`, response.status);
+    }
+    if (body === null) {
+      // e.g. an HTML page from the frontend host because the API base URL is wrong.
+      throw new ApiError(`The server at ${url} did not return JSON. Check the API URL configuration.`, response.status);
     }
     return body as T;
   } catch (error) {

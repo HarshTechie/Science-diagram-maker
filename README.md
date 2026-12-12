@@ -84,9 +84,10 @@ Without `GEMINI_API_KEY`, the dashboard still loads the saved results. Only Gene
 | `GEMINI_MODEL` | `server/.env` | Model ID. Default `gemini-3.5-flash`. |
 | `GEMINI_TIMEOUT_MS` | `server/.env` | Per-request timeout. Default 60000; 180000 is needed for this model. |
 | `PORT` | `server/.env` | API port. Default 8080. |
-| `CORS_ORIGIN` | `server/.env` | Single allowed origin, for example the Vercel URL. |
+| `CORS_ORIGIN` | `server/.env` | Allowed browser origin(s), comma-separated, for example the Vercel URL. `http://localhost:5173` is always allowed. Rejected origins are logged. |
+| `TRUST_PROXY` | `server/.env` | Proxy hops to trust for client IPs, so rate limits are per client behind Render. Default `1`. |
 | `RATE_LIMIT_PER_MINUTE`, `GENERATE_RATE_LIMIT_PER_HOUR` | `server/.env` | Rate limits. |
-| `VITE_API_URL` | client build | Backend origin for production. Empty in development. |
+| `VITE_API_URL` | client build | Backend origin for production, for example `https://science-diagram-maker-9u90.onrender.com` (no `/api`). Inlined at build time, so a change needs a rebuild. Empty in development (Vite proxy). |
 | `CONCEPT_IDS` | command line only | Comma-separated concept IDs to regenerate, for example `CONCEPT_IDS=circle npm run generate:initial`. |
 
 Security notes: `.env` files are in `.gitignore`. `.env.example` contains no secret. The key is read only by the server, and the server does not log it. The key must not appear in the client bundle, README, or Git history; these were checked (see [Security checks](#security-checks)).
@@ -192,7 +193,19 @@ Browser QA results are listed in the final report. The live Gemini tests are blo
 
 ## Deployment
 
-Not done. Planned: the client on Vercel with `VITE_API_URL` set to the backend URL, and the server on Render with `CORS_ORIGIN` set to the Vercel URL and `GEMINI_API_KEY` set as a Render secret. Deployment is waiting for approval.
+| | Render (server) | Vercel (client) |
+|---|---|---|
+| Root Directory | `server` | `client` |
+| Install | (part of build) | `npm install` |
+| Build Command | `npm install --include=dev && npm run build` | `npm run build` |
+| Start / Output | `npm start` (runs `node dist/index.js`) | Output Directory `dist` |
+| Environment | `GEMINI_API_KEY` (secret), `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS`, `CORS_ORIGIN=https://science-diagram-maker-seven.vercel.app` | `VITE_API_URL=https://science-diagram-maker-9u90.onrender.com` only |
+
+- `dist/` is git-ignored, so the Render build command must compile TypeScript. `--include=dev` keeps `typescript` and the type packages installed even when `NODE_ENV=production` is set. Without the build step, `npm start` fails with `Cannot find module .../server/dist/index.js`.
+- The server listens on `process.env.PORT` and `0.0.0.0`.
+- `VITE_API_URL` is compiled into the bundle. If it is missing at build time, the client calls `/api/*` on the Vercel domain and gets 404. The build prints a warning in that case.
+- Never set `GEMINI_API_KEY` on Vercel.
+- Saved diagrams are read from `server/data/results.json`, which is deployed with the code. Reviews live in each browser's `localStorage`, per origin, so reviews made on `localhost:5173` do not appear on the Vercel site.
 
 ## What could be improved with one more day
 
