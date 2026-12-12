@@ -9,7 +9,9 @@
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "generate:initial": "tsx scripts/generate-initial.ts"
+    "generate:initial": "tsx scripts/generate-initial.ts",
+    "render:results": "tsx scripts/render-results.ts",
+    "revalidate": "tsx scripts/revalidate.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

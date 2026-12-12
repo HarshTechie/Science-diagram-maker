@@ -7,6 +7,8 @@ export interface ConceptDefinition {
   explanation: string;
   diagramBrief: string;
   requiredTerms: string[];
+  /** Concept-specific layout guidance appended to the prompt. */
+  promptHints?: string;
 }
 
 /** The validation report. Each check is true only if it was actually run and passed. */
@@ -18,6 +20,7 @@ export interface ValidationChecks {
   hasAnimation: boolean;
   educationalContent: boolean;
   noLayoutCollisions: boolean | null; // null = not run (browser check unavailable)
+  scientificAccuracy: boolean | null; // concept-specific rules; null = not run
   errors: string[];
 }
 
@@ -36,7 +39,8 @@ export interface DiagramResult {
   model: string;
   inputTokens: number;
   outputTokens: number;
-  estimatedCostUSD: number;
+  /** null when pricing for the model has not been verified. Never a guessed or zero figure. */
+  estimatedCostUSD: number | null;
   validationRetries: number;
   apiRetries: number;
   checks: ValidationChecks | null;

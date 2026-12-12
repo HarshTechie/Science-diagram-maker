@@ -13,6 +13,8 @@ export interface RetryableError {
 }
 
 export function isRetryable(error: RetryableError): boolean {
+  // A daily quota is not cleared by backoff, so retrying only wastes requests.
+  if (/per day|PerDay/i.test(error.message)) return false;
   if (error.status === 429 || error.status === 503) return true;
   // Network-level failures carry no HTTP status.
   return error.status === undefined && /ECONNRESET|ETIMEDOUT|fetch failed|network/i.test(error.message);

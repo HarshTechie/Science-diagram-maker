@@ -27,7 +27,7 @@ const parser = new XMLParser({
   trimValues: true,
 });
 
-interface FlatElement {
+export interface FlatElement {
   tag: string;
   attrs: Record<string, string>;
   text: string;
@@ -98,6 +98,7 @@ export function validateStructure({ svg, concept }: SvgCheckInput): ValidationCh
     hasAnimation: false,
     educationalContent: false,
     noLayoutCollisions: null,
+    scientificAccuracy: null,
     errors,
   };
 
@@ -186,6 +187,7 @@ export function isPassing(checks: ValidationChecks): boolean {
     checks.hasThreeLabels &&
     checks.hasAnimation &&
     checks.educationalContent &&
-    checks.noLayoutCollisions === true
+    checks.noLayoutCollisions === true &&
+    checks.scientificAccuracy === true
   );
 }

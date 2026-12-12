@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <title>Photosynthesis Diagram - Plant Physiology</title>
+  <defs>
+    <style>
+      .label-title { font-family: system-ui, -apple-system, sans-serif; font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .label-subtitle { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; fill: #475569; }
+      .label-main { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 600; }
+      .label-sub { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; font-style: italic; fill: #64748b; }
+      .text-exp-heading { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .text-exp-body { font-family: system-ui, -apple-system, sans-serif; font-size: 13px; fill: #334155; }
+      .text-footer { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; fill: #94a3b8; }
+      
+      @keyframes pulse-flow {
+        0% { stroke-dashoffset: 18; }
+        100% { stroke-dashoffset: 0; }
+      }
+      .animated-flow {
+        stroke-dasharray: 6 3;
+        animation: pulse-flow 1.5s linear infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .animated-flow {
+          animation: none;
+        }
+      }
+    </style>
+
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+    </marker>
+    <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7c3aed" />
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="800" height="500" fill="#ffffff" />
+
+  <!-- Header Region (y: 15 to 100) -->
+  <text x="35" y="45" class="label-title">Photosynthesis in Green Plants</text>
+  <text x="35" y="70" class="label-subtitle">Plant leaves convert light energy, carbon dioxide, and water into glucose.</text>
+
+  <!-- Divider Line -->
+  <line x1="35" y1="104" x2="755" y2="104" stroke="#cbd5e1" stroke-width="1" />
+
+  <!-- Diagram Region Geometry (x: 35 to 450, y: 115 to 450) -->
+  <g id="diagram-geometry">
+    <!-- Dashed Soil Line -->
+    <line x1="120" y1="370" x2="380" y2="370" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" />
+
+    <!-- Plant Roots -->
+    <g stroke="#854d0e" stroke-width="2" fill="none" stroke-linecap="round">
+      <path d="M 250 380 C 245 395, 235 410, 225 425" />
+      <path d="M 250 380 C 250 398, 252 412, 250 428" />
+      <path d="M 250 380 C 258 395, 268 410, 275 425" />
+      <path d="M 244 395 C 235 405, 225 412, 215 420" stroke-width="1.5" />
+      <path d="M 254 398 C 262 408, 272 415, 282 422" stroke-width="1.5" />
+    </g>
+
+    <!-- Stem -->
+    <line x1="250" y1="275" x2="250" y2="380" stroke="#16a34a" stroke-width="4" stroke-linecap="round" />
+
+    <!-- Leaf Ellipse -->
+    <ellipse cx="250" cy="230" rx="70" ry="45" fill="#dcfce7" stroke="#16a34a" stroke-width="2" />
+
+    <!-- Leaf Veins -->
+    <path d="M 180 230 Q 250 230 320 230" stroke="#16a34a" stroke-width="1.5" fill="none" />
+    <path d="M 215 230 Q 230 215 245 202" stroke="#16a34a" stroke-width="1.2" fill="none" />
+    <path d="M 215 230 Q 230 245 245 258" stroke="#16a34a" stroke-width="1.2" fill="none" />
+    <path d="M 255 230 Q 270 215 285 205" stroke="#16a34a" stroke-width="1.2" fill="none" />
+    <path d="M 255 230 Q 270 245 285 255" stroke="#16a34a" stroke-width="1.2" fill="none" />
+
+    <!-- Chlorophyll Pointer Line -->
+    <line x1="315" y1="290" x2="275" y2="250" stroke="#16a34a" stroke-width="1" stroke-dasharray="2 2" />
+    <circle cx="275" cy="250" r="3" fill="#16a34a" />
+
+    <!-- Input Arrows (Solid Style) -->
+    <!-- Sunlight Arrow -->
+    <line x1="80" y1="150" x2="200" y2="200" stroke="#d97706" stroke-width="2" marker-end="url(#arrow-amber)" />
+
+    <!-- Carbon Dioxide Arrow -->
+    <line x1="80" y1="240" x2="175" y2="240" stroke="#334155" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+    <!-- Water Arrow -->
+    <line x1="110" y1="410" x2="235" y2="400" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+    <!-- Output Arrows (Dashed/Animated Style) -->
+    <!-- Oxygen Arrow -->
+    <line x1="320" y1="200" x2="400" y2="170" stroke="#059669" stroke-width="2" stroke-dasharray="6 3" class="animated-flow" marker-end="url(#arrow-green)" />
+
+    <!-- Glucose Arrow -->
+    <line x1="320" y1="260" x2="400" y2="290" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 3" class="animated-flow" marker-end="url(#arrow-purple)" />
+  </g>
+
+  <!-- Labels in Diagram Region -->
+  <g id="diagram-labels">
+    <!-- Sunlight Labels -->
+    <text x="50" y="135" class="label-sub">(sunlight energy)</text>
+    <text x="70" y="165" class="label-main" fill="#b45309">Light in</text>
+
+    <!-- Carbon Dioxide Label -->
+    <text x="50" y="225" class="label-main" fill="#334155">Carbon dioxide in</text>
+
+    <!-- Water Labels -->
+    <text x="110" y="382" class="label-main" fill="#0284c7">Water in</text>
+    <text x="45" y="410" class="label-sub">(from soil)</text>
+
+    <!-- Oxygen Label -->
+    <text x="340" y="165" class="label-main" fill="#059669">Oxygen out</text>
+
+    <!-- Glucose Label -->
+    <text x="340" y="308" class="label-main" fill="#7c3aed">Glucose made</text>
+
+    <!-- Chlorophyll Label -->
+    <text x="320" y="320" class="label-main" fill="#15803d">Chlorophyll</text>
+  </g>
+
+  <!-- Explanation Column (x: 480 to 755, y: 115 to 450) - Text Only -->
+  <g id="explanation-column">
+    <text x="480" y="132" class="text-exp-heading">KEY CONCEPT SUMMARY</text>
+
+    <text x="480" y="156" class="text-exp-body">Photosynthesis is how plants</text>
+    <text x="480" y="174" class="text-exp-body">synthesise glucose using light</text>
+    <text x="480" y="192" class="text-exp-body">energy absorbed by chlorophyll.</text>
+
+    <text x="480" y="224" class="text-exp-heading">1. Reactants (Inputs)</text>
+    <text x="480" y="244" class="text-exp-body">• Carbon dioxide: from air</text>
+    <text x="480" y="262" class="text-exp-body">• Water: absorbed from soil</text>
+    <text x="480" y="280" class="text-exp-body">• Light: energy source</text>
+
+    <text x="480" y="312" class="text-exp-heading">2. Energy Transfer</text>
+    <text x="480" y="332" class="text-exp-body">• Chlorophyll traps light</text>
+    <text x="480" y="350" class="text-exp-body">• Occurs in leaf chloroplasts</text>
+
+    <text x="480" y="382" class="text-exp-heading">3. Products (Outputs)</text>
+    <text x="480" y="402" class="text-exp-body">• Glucose: chemical energy</text>
+    <text x="480" y="420" class="text-exp-body">• Oxygen: released byproduct</text>
+  </g>
+
+  <!-- Footer Region (y: 460 to 490) -->
+  <text x="35" y="475" class="text-footer">GCSE Biology • Bioenergetics • Plant Physiology</text>
+</svg>

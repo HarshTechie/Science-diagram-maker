@@ -1,10 +1,12 @@
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import type { DiagramResult, ResultsFile } from '../types/index.js';
 
 /** Location of the committed initial results. Resolves from src/ or dist/ alike. */
 export const RESULTS_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/results.json');
+
+export const HISTORY_DIR = path.resolve(path.dirname(RESULTS_PATH), 'history');
 
 const EMPTY: ResultsFile = {
   generatedAt: null,
@@ -20,6 +22,15 @@ export async function loadResults(filePath = RESULTS_PATH): Promise<ResultsFile>
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return EMPTY;
     throw error;
   }
+}
+
+/** Copies the current results to data/history/ before they are replaced, so runs can be compared. */
+export async function archiveResults(results: DiagramResult[], dir = HISTORY_DIR): Promise<string> {
+  await mkdir(dir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const target = path.join(dir, `results-${stamp}.json`);
+  await writeFile(target, JSON.stringify({ archivedAt: new Date().toISOString(), results }, null, 2), 'utf8');
+  return target;
 }
 
 /** Atomic write: temp file then rename, so a crash never leaves half-written JSON. */

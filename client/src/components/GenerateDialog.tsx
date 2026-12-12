@@ -15,6 +15,25 @@ type State =
   | { kind: 'done'; result: DiagramResult }
   | { kind: 'error'; message: string };
 
+/**
+ * Turns a raw Gemini error (often a JSON string) into a short message a reviewer can act on.
+ * Quota and rate-limit errors are named explicitly, because they are the most common cause.
+ */
+export function friendlyError(raw: string | undefined): string {
+  if (!raw) return 'an unknown error occurred. Try again later.';
+  let message = raw;
+  try {
+    const parsed = JSON.parse(raw) as { error?: { message?: string; code?: number } };
+    if (parsed.error?.message) message = parsed.error.message;
+  } catch {
+    // Not JSON; use the text as it is.
+  }
+  if (/quota|RESOURCE_EXHAUSTED|429/i.test(raw)) {
+    return 'the Gemini free-tier quota is exhausted. Try again after it resets, or enable billing on the key.';
+  }
+  return message.length > 240 ? `${message.slice(0, 240)}…` : message;
+}
+
 /** Generates one selected concept live. Calls the server, which calls Gemini. */
 export function GenerateDialog({ concepts }: Props) {
   const [conceptId, setConceptId] = useState<string>(concepts[0]?.id ?? '');
@@ -64,6 +83,11 @@ export function GenerateDialog({ concepts }: Props) {
         {state.kind === 'loading' && <p className="text-stone-600">Asking Gemini for a diagram. Validation runs after each attempt.</p>}
         {state.kind === 'error' && (
           <p role="alert" className="rounded-md bg-rose-50 p-2 text-rose-900">{state.message}</p>
+        )}
+        {state.kind === 'done' && state.result.status === 'error' && (
+          <p role="alert" className="rounded-md bg-rose-50 p-2 text-rose-900">
+            Generation failed: {friendlyError(state.result.error)}
+          </p>
         )}
         {state.kind === 'done' && (
           <div className="grid gap-3 md:grid-cols-2">

@@ -4,12 +4,13 @@ export function StatsCards({ results }: { results: DiagramResult[] }) {
   const total = results.length;
   const passed = results.filter((r) => r.status === 'passed').length;
   const failed = results.filter((r) => r.status !== 'passed').length;
-  const cost = results.reduce((sum, r) => sum + r.estimatedCostUSD, 0);
+  const priced = results.filter((r) => r.estimatedCostUSD !== null);
+  const cost = priced.reduce((sum, r) => sum + (r.estimatedCostUSD ?? 0), 0);
   const items = [
     { label: 'Total diagrams', value: String(total) },
     { label: 'Passed validation', value: String(passed) },
     { label: 'Failed validation', value: String(failed) },
-    { label: 'Estimated generation cost', value: `$${cost.toFixed(4)}` },
+    { label: 'Estimated generation cost', value: priced.length === 0 ? 'unavailable' : `${cost.toFixed(4)}${priced.length < results.length ? ' (partial)' : ''}` },
   ];
   return (
     <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">

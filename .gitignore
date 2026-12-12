@@ -7,3 +7,6 @@ dist/
 .DS_Store
 client/.vite/
 server/data/*.tmp
+review/
+*.tsbuildinfo
+review/

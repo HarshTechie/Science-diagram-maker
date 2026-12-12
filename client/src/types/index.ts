@@ -16,6 +16,7 @@ export interface ValidationChecks {
   hasAnimation: boolean;
   educationalContent: boolean;
   noLayoutCollisions: boolean | null;
+  scientificAccuracy: boolean | null;
   errors: string[];
 }
 
@@ -36,7 +37,7 @@ export interface DiagramResult {
   model: string;
   inputTokens: number;
   outputTokens: number;
-  estimatedCostUSD: number;
+  estimatedCostUSD: number | null;
   validationRetries: number;
   apiRetries: number;
   checks: ValidationChecks | null;

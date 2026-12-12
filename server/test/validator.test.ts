@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { findConcept } from '../src/config/concepts.js';
 import { validateStructure, isPassing } from '../src/services/svgValidator.js';
 import { extractSvg } from '../src/services/svgGenerator.js';
-import { evaluateBoxes } from '../src/services/browserGeometry.js';
+import { evaluateGeometry } from '../src/services/browserGeometry.js';
 
 const pythagoras = findConcept('pythagoras')!;
 
@@ -103,18 +103,18 @@ test('overlapping labels are detected by geometry evaluation', () => {
     { label: 'a = 3', x1: 100, y1: 100, x2: 140, y2: 116, isText: true },
     { label: 'b = 4', x1: 120, y1: 105, x2: 160, y2: 121, isText: true },
   ];
-  const result = evaluateBoxes(boxes, pythagoras);
+  const result = evaluateGeometry(boxes, [], pythagoras);
   assert.equal(result.noLayoutCollisions, false);
   assert.match(result.errors[0], /overlap/);
 });
 
 test('geometry outside the canvas is detected', () => {
-  const result = evaluateBoxes([{ label: 'circle', x1: 700, y1: 300, x2: 820, y2: 400, isText: false }], pythagoras);
+  const result = evaluateGeometry([{ label: 'circle', x1: 700, y1: 300, x2: 820, y2: 400, isText: false }], [], pythagoras);
   assert.equal(result.insideViewBox, false);
 });
 
 test('geometry entering the header is detected', () => {
-  const result = evaluateBoxes([{ label: 'square', x1: 200, y1: 50, x2: 300, y2: 150, isText: false }], pythagoras);
+  const result = evaluateGeometry([{ label: 'square', x1: 200, y1: 50, x2: 300, y2: 150, isText: false }], [], pythagoras);
   assert.equal(result.noLayoutCollisions, false);
 });
 

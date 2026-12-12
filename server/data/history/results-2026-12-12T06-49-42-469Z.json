@@ -1,0 +1,73 @@
+{
+  "archivedAt": "2026-12-12T06:49:42.469Z",
+  "results": [
+    {
+      "id": "circle",
+      "concept": "Parts of a circle",
+      "subject": "Mathematics",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"500\" viewBox=\"0 0 800 500\" style=\"background-color: #fcfbf9;\">\n  <title>Parts of a Circle — Educational Diagram</title>\n  \n  <style>\n    .label-text {\n      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;\n    }\n    \n    @keyframes dash-spin {\n      from {\n        stroke-dashoffset: 0;\n      }\n      to {\n        stroke-dashoffset: 36;\n      }\n    }\n    \n    .animated-boundary {\n      stroke-dasharray: 12 6;\n      animation: dash-spin 8s linear infinite;\n    }\n    \n    @media (prefers-reduced-motion: reduce) {\n      .animated-boundary {\n        animation: none;\n        stroke-dasharray: none;\n      }\n    }\n  </style>\n\n  <!-- HEADER REGION -->\n  <text x=\"35\" y=\"45\" class=\"label-text\" font-size=\"22\" font-weight=\"700\" fill=\"#0f172a\">Parts of a Circle</text>\n  <text x=\"35\" y=\"72\" class=\"label-text\" font-size=\"14\" fill=\"#475569\">Key properties, definitions, and geometric relationships</text>\n\n  <!-- DIAGRAM REGION GEOMETRY (strictly x: 35-450, y: 115-450) -->\n  <circle cx=\"220\" cy=\"270\" r=\"110\" fill=\"#f1f5f9\" fill-opacity=\"0.6\" stroke=\"none\" />\n  \n  <!-- Circumference line -->\n  <circle cx=\"220\" cy=\"270\" r=\"110\" fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2.5\" class=\"animated-boundary\" />\n  \n  <!-- Diameter line -->\n  <line x1=\"116.6\" y1=\"307.6\" x2=\"323.4\" y2=\"232.4\" stroke=\"#059669\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n  <circle cx=\"116.6\" cy=\"307.6\" r=\"4\" fill=\"#059669\" />\n  <circle cx=\"323.4\" cy=\"232.4\" r=\"4\" fill=\"#059669\" />\n  \n  <!-- Radius line -->\n  <line x1=\"220\" y1=\"270\" x2=\"275\" y2=\"174.7\" stroke=\"#dc2626\" stroke-width=\"2.5\" stroke-linecap=\"round\" />\n  <circle cx=\"275\" cy=\"174.7\" r=\"4\" fill=\"#dc2626\" />\n  \n  <!-- Centre point -->\n  <circle cx=\"220\" cy=\"270\" r=\"5\" fill=\"#0f172a\" />\n  \n  <!-- Guide lines inside diagram region -->\n  <line x1=\"155\" y1=\"268\" x2=\"212\" y2=\"269\" stroke=\"#94a3b8\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n  <line x1=\"125\" y1=\"168\" x2=\"145\" y2=\"190\" stroke=\"#2563eb\" stroke-width=\"1.5\" stroke-dasharray=\"3 3\" />\n\n  <!-- Formula box in diagram region -->\n  <rect x=\"110\" y=\"402\" width=\"220\" height=\"34\" rx=\"6\" fill=\"#ffffff\" stroke=\"#cbd5e1\" stroke-width=\"1.5\" />\n  <text x=\"220\" y=\"424\" class=\"label-text\" font-size=\"14\" font-weight=\"700\" fill=\"#0f172a\" text-anchor=\"middle\">d = 2 × r</text>\n\n  <!-- DIAGRAM LABELS -->\n  <text x=\"45\" y=\"165\" class=\"label-text\" font-size=\"14\" font-weight=\"600\" fill=\"#2563eb\">Circumference</text>\n  <text x=\"105\" y=\"272\" class=\"label-text\" font-size=\"14\" font-weight=\"600\" fill=\"#0f172a\">Centre</text>\n  <text x=\"258\" y=\"212\" class=\"label-text\" font-size=\"14\" font-weight=\"600\" fill=\"#dc2626\">Radius (r)</text>\n  <text x=\"195\" y=\"325\" class=\"label-text\" font-size=\"14\" font-weight=\"600\" fill=\"#059669\">Diameter (d)</text>\n\n  <!-- EXPLANATION REGION (TEXT ONLY, x: 480-755, y: 115-450) -->\n  <text x=\"480\" y=\"135\" class=\"label-text\" font-size=\"15\" font-weight=\"700\" fill=\"#0f172a\">Key Definitions</text>\n  \n  <text x=\"480\" y=\"165\" class=\"label-text\" font-size=\"13\" font-weight=\"700\" fill=\"#0f172a\">1. Centre</text>\n  <text x=\"480\" y=\"183\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">The fixed point in the middle,</text>\n  <text x=\"480\" y=\"201\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">equidistant from the edge.</text>\n  \n  <text x=\"480\" y=\"228\" class=\"label-text\" font-size=\"13\" font-weight=\"700\" fill=\"#dc2626\">2. Radius (r)</text>\n  <text x=\"480\" y=\"246\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">Distance from centre to edge.</text>\n  <text x=\"480\" y=\"264\" class=\"label-text\" font-size=\"13\" fill=\"#475569\">Formula: r = d ÷ 2</text>\n  \n  <text x=\"480\" y=\"291\" class=\"label-text\" font-size=\"13\" font-weight=\"700\" fill=\"#059669\">3. Diameter (d)</text>\n  <text x=\"480\" y=\"309\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">Straight line across circle</text>\n  <text x=\"480\" y=\"327\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">passing through the centre.</text>\n  <text x=\"480\" y=\"345\" class=\"label-text\" font-size=\"13\" fill=\"#475569\">Formula: d = 2 × r</text>\n  \n  <text x=\"480\" y=\"372\" class=\"label-text\" font-size=\"13\" font-weight=\"700\" fill=\"#2563eb\">4. Circumference (C)</text>\n  <text x=\"480\" y=\"390\" class=\"label-text\" font-size=\"13\" fill=\"#334155\">Distance around the outside.</text>\n  <text x=\"480\" y=\"408\" class=\"label-text\" font-size=\"13\" fill=\"#475569\">Formula: C = π × d = 2 × π × r</text>\n\n  <!-- FOOTER REGION -->\n  <text x=\"35\" y=\"475\" class=\"label-text\" font-size=\"12\" fill=\"#64748b\">GCSE Mathematics — Geometry &amp; Measure — Circle Properties</text>\n</svg>",
+      "model": "gemini-3.5-flash",
+      "inputTokens": 1453,
+      "outputTokens": 4217,
+      "estimatedCostUSD": 0,
+      "validationRetries": 1,
+      "apiRetries": 0,
+      "checks": {
+        "validSvg": true,
+        "insideViewBox": true,
+        "hasTitle": true,
+        "hasThreeLabels": true,
+        "hasAnimation": true,
+        "educationalContent": true,
+        "noLayoutCollisions": false,
+        "scientificAccuracy": true,
+        "errors": [
+          "Label \"Centre\" sits on top of \"circle\".",
+          "Label \"Radius (r)\" sits on top of \"circle\"."
+        ]
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "apiRetries": 0,
+          "inputTokens": 678,
+          "outputTokens": 2188,
+          "checks": {
+            "validSvg": true,
+            "insideViewBox": false,
+            "hasTitle": true,
+            "hasThreeLabels": true,
+            "hasAnimation": true,
+            "educationalContent": true,
+            "noLayoutCollisions": false,
+            "errors": [
+              "\"path\" extends outside the 800×500 canvas.",
+              "\"path\" extends outside the 800×500 canvas.",
+              "Diagram geometry \"line\" enters the header or footer region.",
+              "Diagram geometry \"rect\" enters the explanation region.",
+              "Diagram geometry \"line\" enters the explanation region."
+            ]
+          }
+        },
+        {
+          "attempt": 2,
+          "apiRetries": 0,
+          "inputTokens": 775,
+          "outputTokens": 2029,
+          "checks": {
+            "validSvg": true,
+            "insideViewBox": true,
+            "hasTitle": true,
+            "hasThreeLabels": true,
+            "hasAnimation": true,
+            "educationalContent": true,
+            "noLayoutCollisions": true,
+            "errors": []
+          }
+        }
+      ],
+      "status": "failed",
+      "generatedAt": "2026-12-11T17:14:15.865Z"
+    }
+  ]
+}

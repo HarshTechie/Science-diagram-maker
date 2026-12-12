@@ -21,9 +21,10 @@ export function estimateCostUSD(
   model: string,
   inputTokens: number,
   outputTokens: number,
-): { costUSD: number; pricingKnown: boolean } {
+): { costUSD: number | null; pricingKnown: boolean } {
   const pricing = PRICING_TABLE[model];
-  if (!pricing) return { costUSD: 0, pricingKnown: false };
+  // Unverified pricing is reported as null (unavailable), never as 0.
+  if (!pricing) return { costUSD: null, pricingKnown: false };
   const cost =
     (inputTokens / 1_000_000) * pricing.inputPerMillionUSD +
     (outputTokens / 1_000_000) * pricing.outputPerMillionUSD;

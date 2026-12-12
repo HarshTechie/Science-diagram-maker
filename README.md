@@ -1,122 +1,208 @@
 # Science Diagram Maker
 
-Udhi Technologies · AI Diagram Review. A reviewer dashboard for five AI-generated GCSE-style SVG science diagrams. The server asks Gemini for one SVG per concept, validates it programmatically, retries once on validation failure, and stores the result. The dashboard shows saved results without calling Gemini, and reviewers approve or reject each diagram in their own browser.
+Udhi Technologies · AI Diagram Review. A reviewer dashboard for five GCSE-style SVG science diagrams. The server asks Gemini for one SVG per concept, validates each SVG programmatically, retries once when validation fails, and stores the result. The dashboard shows the saved results without calling Gemini. Reviewers approve or reject each diagram and add notes, which are saved in their own browser.
 
-## Status: what is and is not done
+**Read this first: manual corrections.** All five saved SVGs were produced by Gemini, but each one was then corrected by hand to fix layout and, in some cases, scientific errors. The correction notes are stored with each result (`manualEdits` in `server/data/results.json`). The "passed" statuses below apply to the corrected SVGs, not to the raw model output. See [Results](#results) and [Manual corrections](#manual-corrections).
 
-**Honest status.** This build was produced without a Gemini API key. Therefore:
+## Status
 
-- `server/data/results.json` is **empty** (`results: []`). No diagrams were generated and none were invented. Running `npm run generate:initial` with a key fills it.
-- The Gemini model ID (`gemini-2.5-flash` default) has **not** been checked against the live model list. Set `GEMINI_MODEL` after checking.
-- Pricing table is empty, so cost is recorded as `0` with `pricingKnown: false` internally. No cost figures have been verified.
-- Browser geometry checks (Playwright) are implemented but **have not been run** in this environment. When Playwright cannot launch, the `noLayoutCollisions` check is reported as `NOT RUN` (`null`), never as a pass.
-- Nothing is deployed. Vercel and Render were not configured.
-- Live Gemini 429/503 handling is covered by unit tests of the retry function with simulated errors, not by real API responses.
+| Area | Status |
+|---|---|
+| Five diagrams saved in `server/data/results.json` | Done. All five pass automatic validation after manual correction. |
+| Live Gemini generation | Model `gemini-3.5-flash` appears in the live model list. A live call returned HTTP 429 (free-tier quota exhausted) at the time of the last test. Photosynthesis was **not regenerated** for this reason. |
+| Cost reporting | Shown as **unavailable**. The official pricing page does not list `gemini-3.5-flash`, so no cost is reported. |
+| Deployment (Vercel, Render) | **Not done.** Nothing has been deployed. |
+| GitHub repository | **Not pushed.** The project has local commits only. |
 
 ## Features
 
 - Five concepts defined once in `server/src/config/concepts.ts`.
-- Gemini generation with one validation retry (feedback included in the next prompt) and separate API retries (429/503/network) with exponential backoff, jitter and Retry-After support, max 3 retries.
-- SVG validation: XML validity, root element, required 800×500 viewBox, out-of-canvas coordinates, title, ≥3 visible labels, CSS/SMIL animation, concept-specific required terms, and browser geometry (bounds, label overlaps, header/footer/explanation intrusion).
-- Each validation check is shown individually as PASS / FAIL / NOT RUN with error details.
-- Results API (reads a file, never calls Gemini), generate API (one concept, rate-limited), health and concepts endpoints.
-- Reviewer dashboard: stats, results table, sanitised SVG previews with enlarge, approve/reject with notes, saved in localStorage.
+- Gemini generation: one call per validation attempt, with one validation retry. The retry sends the failed checks back to the model.
+- Separate API retries for HTTP 429, 503 and network errors: up to three retries, exponential backoff with jitter, Retry-After honoured when present. A daily-quota 429 is not retried, because backoff cannot clear it.
+- SVG validation: XML validity, root element, required 800×500 viewBox, out-of-canvas coordinates, title, at least three visible labels, animation, concept terms, concept-specific scientific rules, and browser geometry (bounds, label-on-label and label-on-outline collisions, header/footer/explanation intrusion).
+- Each validation check is shown as PASS, FAIL or NOT RUN, with the error text.
+- A failing attempt never replaces a passing result. Every replaced version is archived in `server/data/history/`.
+- Dashboard: summary cards, results table, sanitised SVG previews with an enlarge option, per-check validation display, live Generate for one concept, approve/reject with notes saved to localStorage.
 
 ## Architecture
 
 ```
 science-diagram-maker/
-  client/          React + Vite + TypeScript + Tailwind + Lucide (dashboard)
-  server/          Express + TypeScript (API, Gemini, validation)
-    src/config     concepts, env
-    src/services   gemini, svgGenerator, svgValidator, browserGeometry,
-                   retryHandler, costCalculator, resultsStore
-    src/routes     index.ts (health, concepts, results, generate)
-    src/middleware errors.ts (centralised error handler)
-    scripts/       generate-initial.ts
-    test/          unit tests (node:test)
-    data/          results.json
+  client/                 React 18 + Vite + TypeScript + Tailwind v4 + Lucide
+    src/components/       dashboard components (table, previews, validation, review, generate)
+    src/pages/Dashboard   loads saved results on mount (no Gemini call)
+    src/hooks/useReviews  localStorage reviews
+    src/services/api.ts   typed fetch wrapper with error messages
+  server/                 Express 4 + TypeScript
+    src/config/           concepts.ts (single source), env.ts
+    src/services/
+      gemini.ts           official @google/genai SDK wrapper; reads usageMetadata only
+      svgGenerator.ts     prompt builder, extraction, validation retry, result assembly
+      retryHandler.ts     API-level retry (429/503/network)
+      svgValidator.ts     XML structure, viewBox, title, labels, animation, terms
+      browserGeometry.ts  Playwright/Chromium geometry: bounds and collisions
+      conceptRules.ts     concept-specific scientific rules
+      costCalculator.ts   pricing table (empty; unverified cost is null)
+      resultsStore.ts     atomic results.json writes, history archiving
+    src/routes/index.ts   /api/health, /api/concepts, /api/results, /api/generate
+    scripts/              generate-initial.ts, revalidate.ts, render-results.ts
+    test/                 node:test unit tests (validator, science rules, retry)
+    data/results.json     saved results (committed)
+    data/history/         archived previous results and failed attempts
 ```
 
-Deviation from the requested layout: routes are in one `routes/index.ts` rather than three files, because each route is 3–10 lines. The client keeps its own copy of the types rather than a shared package, so each side builds alone.
+Routes are in one file rather than three, because each route is a few lines. The client keeps its own copy of the types, so each side builds on its own.
 
-## Technology stack
+## Technology
 
-Client: React 18, Vite 5, TypeScript, Tailwind CSS v4, Lucide React, DOMPurify, Vitest.
-Server: Node 22, Express 4, TypeScript, `@google/genai` (official SDK), fast-xml-parser, express-rate-limit, Playwright (optional, for geometry).
+Client: React 18, Vite 5, TypeScript, Tailwind CSS v4, Lucide React, DOMPurify (SVG sanitising), Vitest.
+Server: Node 22, Express 4, TypeScript, `@google/genai`, fast-xml-parser, express-rate-limit, Playwright (Chromium, for geometry).
 
-## Local setup
+## Setup
+
+Requirements: Node 22 or later.
 
 ```powershell
 cd server
 npm install
-Copy-Item ..\.env.example .env   # then set GEMINI_API_KEY
-npm run dev                      # http://localhost:8080
+npx playwright install chromium          # needed for browser geometry checks
+Copy-Item ..\.env.example .env           # then edit server\.env and set GEMINI_API_KEY
+npm run dev                              # API on http://localhost:8080
 
 cd ..\client
 npm install
-npm run dev                      # http://localhost:5173 (proxies /api)
+npm run dev                              # dashboard on http://localhost:5173 (proxies /api)
 ```
 
-To use Playwright geometry checks: `npx playwright install chromium` in `server/`.
+Without `GEMINI_API_KEY`, the dashboard still loads the saved results. Only Generate and the initial-generation script need the key.
 
 ## Environment variables
 
 | Variable | Where | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | server | Gemini key. Server-side only, never sent to the browser. |
-| `GEMINI_MODEL` | server | Model ID. Verify against the live list before use. |
-| `GEMINI_TIMEOUT_MS` | server | Per-request timeout. |
-| `PORT` | server | Listen port (Render sets this). |
-| `CORS_ORIGIN` | server | Single allowed origin (the Vercel URL in production). |
-| `RATE_LIMIT_PER_MINUTE`, `GENERATE_RATE_LIMIT_PER_HOUR` | server | API rate limits. |
+| `GEMINI_API_KEY` | `server/.env` | Gemini API key. Server-side only. Never sent to the browser. Git-ignored. |
+| `GEMINI_MODEL` | `server/.env` | Model ID. Default `gemini-3.5-flash`. |
+| `GEMINI_TIMEOUT_MS` | `server/.env` | Per-request timeout. Default 60000; 180000 is needed for this model. |
+| `PORT` | `server/.env` | API port. Default 8080. |
+| `CORS_ORIGIN` | `server/.env` | Single allowed origin, for example the Vercel URL. |
+| `RATE_LIMIT_PER_MINUTE`, `GENERATE_RATE_LIMIT_PER_HOUR` | `server/.env` | Rate limits. |
 | `VITE_API_URL` | client build | Backend origin for production. Empty in development. |
+| `CONCEPT_IDS` | command line only | Comma-separated concept IDs to regenerate, for example `CONCEPT_IDS=circle npm run generate:initial`. |
+
+Security notes: `.env` files are in `.gitignore`. `.env.example` contains no secret. The key is read only by the server, and the server does not log it. The key must not appear in the client bundle, README, or Git history; these were checked (see [Security checks](#security-checks)).
+
+## Scripts (server)
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start the API with reload. |
+| `npm test` | Unit tests (35). |
+| `npm run typecheck` / `npm run build` | Type check / compile to `dist/`. |
+| `npm run generate:initial` | Call Gemini for all five concepts and save results. Refuses to run without a key. |
+| `CONCEPT_IDS=... npm run generate:initial` | Regenerate only the listed concepts. |
+| `npm run revalidate` (via `tsx scripts/revalidate.ts`) | Re-run validation on saved SVGs without a Gemini call; archives the previous file first. |
+| `npm run render:results` | Render saved SVGs to PNG in `server/review/` for visual review (git-ignored). |
 
 ## How SVG validation works
 
-`svgValidator.ts` runs first on the XML tree (`fast-xml-parser`, `preserveOrder`), then `browserGeometry.ts` runs in Chromium via Playwright, measuring each shape with `getBBox()` and `getScreenCTM()` so transforms are included. Each result is a field in the validation report. A diagram passes only if every required check is `true`; a `null` (not run) fails the pass rule.
+Each attempt is checked in two stages.
 
-Limitations: bounds use the geometry box plus a 2px stroke margin, not glyph ink. Collisions are axis-aligned boxes, so rotated text is approximated. Animation is measured at its initial state. The educational check is term-based per concept, which is a proxy for correctness, not proof of it. A human reviewer is still needed for scientific accuracy.
+1. **Structural (`svgValidator.ts`, `conceptRules.ts`).** The XML is parsed with fast-xml-parser. Checks: a well-formed `<svg>` root; the exact `0 0 800 500` viewBox; no declared coordinates outside the canvas; a title of at least five characters; at least three visible, non-empty text labels; a CSS or SMIL animation; the concept's required terms; and the concept's scientific rule.
+2. **Geometry (`browserGeometry.ts`, Chromium).** Each drawn element is measured in SVG user space with `getBBox()` and `getCTM()`. Text uses its bounding box. Other shapes are sampled along their outline every 3 units, so a label on a stroke is detected, but a label inside a filled square is not. Checks: bounds; text-on-text overlap; text-on-outline collision; non-text geometry in the header, footer or explanation region. Marker and clip definitions are excluded.
+
+Concept-specific rules (`conceptRules.ts`):
+- **Pythagoras:** a right-angled triangle exists whose sides satisfy a² + b² = c² within 3%.
+- **Circle:** a diameter line passes through the centre with length 2r, and a radius runs from the centre to the circumference.
+- **Series circuit:** current values are all equal; component voltages (for example `V₁ = 3.0 V`, `Lamp 1 (3 V)`) sum to the cell voltage within 0.05 V.
+- **States of matter:** each state has at least five particles; solid and liquid spacing are within 25%; gas spacing is at least 1.8 times solid.
+- **Photosynthesis:** at least one labelled input and one labelled output.
+
+A diagram passes only when every applicable check is true. A check that cannot run is reported as NOT RUN, never as a pass.
+
+**Limitations.** Geometry uses axis-aligned boxes, so rotated text is approximated. Outline sampling can miss a corner clip. Animation is measured at its initial state. The concept rules check numbers and relationships, not the whole science. A human review is still needed for scientific accuracy; the reviews in this project were done by looking at renders.
 
 ## How retries work
 
-- **Validation retry:** at most two generation attempts per concept. The second prompt includes the first attempt's failed-check messages.
-- **API retry:** separate from validation. Up to three retries after the first call, only for 429, 503 and network errors. Delay = exponential backoff with full jitter, or the Retry-After value when given. An API failure does not consume the validation retry.
+- **Validation retry.** At most two generation attempts per concept. If the first fails validation, its failed-check messages are appended to the second prompt. The result records both attempts.
+- **API retry.** Separate from validation. Up to three retries after the first call, only for HTTP 429, 503 and network errors. Delay: exponential backoff with full jitter, or the Retry-After value if given (capped at 30 seconds). Daily-quota errors are not retried.
 
-Both counts are stored per result (`validationRetries`, `apiRetries`) with per-attempt records.
+Both counts are stored per result (`validationRetries`, `apiRetries`), with per-attempt records.
 
-## Token and cost calculation
+## Tokens and cost
 
-Tokens come only from Gemini's `usageMetadata` (`promptTokenCount`, `candidatesTokenCount`). If the metadata is missing, the call fails rather than estimating. Cost = tokens × the model's price per million tokens. The pricing table in `costCalculator.ts` is **empty** until prices are checked on the official pricing page; unknown models cost `0`. Date of last pricing check: not yet done.
+- **Tokens** are read only from Gemini's `usageMetadata` (`promptTokenCount`, `candidatesTokenCount`). If the metadata is missing, the call fails instead of estimating.
+- **Cost** is computed only from a price table in `costCalculator.ts` that has been checked against the official pricing page. The table is currently **empty**: the pricing page (aistudio.google.com/docs/pricing, read on 2026-12-12) has no `gemini-3.5-flash` row. An unknown price is stored as `null`, and the UI shows "unavailable". No cost figure has been invented.
 
 ## Results
 
-Not available yet. `results.json` contains no diagrams because no key was available. See the status section.
+Saved in `server/data/results.json`. Token counts come from the Gemini run that first produced each SVG. The status and checks come from re-validating the **corrected** SVG.
 
-## What failed and how it was fixed
+| Concept | Status | Validation retries | API retries | Input / output tokens (Gemini run) | Cost | Manual edits |
+|---|---|---|---|---|---|---|
+| Pythagoras' theorem | passed (corrected) | 1 | 0 | 1483 / 5890 | unavailable | 2 |
+| Parts of a circle | passed (corrected) | 1 | 0 | 1522 / 4456 | unavailable | 3 |
+| Series circuit | passed (corrected) | 1 | 0 | 1463 / 7839 | unavailable | 2 |
+| Photosynthesis | passed (corrected) | 1 | 3 | 662 / 3796 | unavailable | 2 |
+| States of matter | passed (corrected) | 1 | 0 | 1411 / 11574 | unavailable | 2 |
 
-- A validator test initially passed a "conceptually incorrect" fixture that still contained the Pythagoras terms. The fixture was corrected so the test checks a genuinely different concept, and the validator was correct.
-- The first animation check wrongly required a `prefers-reduced-motion` query; it was removed because the requirement is "where practical", not a hard failure.
+Photosynthesis's API retries (3) come from a quota error during the original run. Its record also keeps the quota error and the earlier validation report, in `attempts` and `history/`.
 
-## Persistence and limitations
+## Manual corrections
 
-- `results.json` is committed in the repository. On Render, the filesystem can be ephemeral, so a runtime write (via `generate:initial`) will not survive a redeploy unless it is committed again. Generate locally, commit, then deploy.
-- Reviews live in each browser's localStorage. They are browser-specific and do not sync between reviewers.
-- The API rate limiter is in memory, so it resets on restart and does not coordinate across instances.
-- This is a small assignment application. It is not built for many concurrent users. Future work: a shared database for reviews and results, a job queue for generation, and a Playwright validator run in a worker pool.
+Every saved SVG was hand-edited after generation. Nothing was generated by hand. Each edit is recorded in the result's `manualEdits` list, and every earlier version is kept in `server/data/history/`.
 
-## Deployment URLs
+- **Pythagoras:** removed 18 decorative grid lines that labels sat on; moved the side labels into clear space; set the area labels to 12px so they fit their squares. The 3-4-5 geometry was checked and left unchanged.
+- **Circle:** moved the header divider from y=98 to y=104 (it was inside the header region); corrected the definition "equidistant from all edges" to "equidistant from every point on the edge".
+- **Series circuit:** repaired one malformed attribute (`text-anchor="middle font-weight="bold""`); removed two decorative cards; added an open switch on the top-right wire; split the voltmeter leads so they stop at the meter; moved the cell label and battery signs clear of the wire. Current and voltage values were not changed.
+- **Photosynthesis:** moved the header divider; removed the explanation card and formula box (their text is kept); moved the chlorophyll label below the leaf; shortened the CO₂ label to clear the stem. The plant, arrows and input/output labels are unchanged.
+- **States of matter:** re-laid the liquid as four rows with a level top surface, keeping the particle style.
 
-Not deployed.
+A repair to the Series circuit output is also in the generator, so the same malformed attribute is fixed automatically if it recurs.
+
+## Photosynthesis: not regenerated
+
+Photosynthesis was **not regenerated with Gemini**. The free-tier daily request quota ran out during regeneration attempts. The quota error is recorded in the result. The corrected SVG is the original Gemini output with the manual edits listed above. Its validation checks pass, but a regeneration with the updated layout hints is still needed to confirm the diagram comes out correctly without manual edits.
+
+## Persistence
+
+- **Results:** `server/data/results.json` is written atomically (temp file, then rename). It is committed to the repository. Each replacement archives the previous file in `server/data/history/`.
+- **Reviews:** approve, reject and notes are stored in `localStorage` under the key `sdm.reviews.v1`. This is browser-specific and does not sync between reviewers. Clearing browser data clears the reviews.
+- **Render hosts:** on Render, the filesystem can be ephemeral. A regeneration done at runtime will not survive a redeploy unless the new `results.json` is committed. Generate locally, commit, then deploy.
+
+## Testing
+
+| Suite | Count | Command | Result |
+|---|---|---|---|
+| Server unit tests (validator, science rules, geometry evaluation, retry, repair, cost) | 35 | `npm test` in `server/` | all pass |
+| Client unit tests (review persistence) | 4 | `npm test` in `client/` | all pass |
+| Server type check | — | `npm run typecheck` | pass |
+| Client type check | — | `npx tsc -b` in `client/` | pass |
+| Server build | — | `npm run build` | pass |
+| Client production build | — | `npm run build` in `client/` | pass |
+
+Browser QA results are listed in the final report. The live Gemini tests are blocked by quota (see Status).
+
+## Security checks
+
+- `.env` is listed in `.gitignore`, and `git check-ignore` confirms `server/.env` is ignored.
+- `.env` is not tracked by Git. Only `.env.example` is tracked, and it has no secret.
+- A search of the repository, the history and Git history for the key found it only in `server/.env`, which is ignored.
+- The key is not in any client source file, the built bundle, the README or the results.
+- **The key was pasted into a chat during this project. Rotate it.**
+
+## Deployment
+
+Not done. Planned: the client on Vercel with `VITE_API_URL` set to the backend URL, and the server on Render with `CORS_ORIGIN` set to the Vercel URL and `GEMINI_API_KEY` set as a Render secret. Deployment is waiting for approval.
+
+## What could be improved with one more day
+
+- Regenerate Photosynthesis when quota allows, and try to get all five diagrams without manual edits.
+- Confirm the pricing for `gemini-3.5-flash` and add it to the cost table.
+- Add browser end-to-end tests for approval, refresh and Generate.
+- Strengthen geometry checks for rotated text and stroke clipping.
+- Replace the manual layout fixes with better prompts and a repair loop.
+- Move reviews to a shared store if more than one reviewer is needed.
 
 ## AI tools used
 
-Claude Code was used to write the application code, tests and this README.
-
-## What I would improve with one more day
-
-- Run the live generation, check the model list and pricing, then commit the five results.
-- Run Playwright geometry checks on real output and tune the collision thresholds.
-- Add HTTP-level tests for the endpoints (currently verified by manual curl smoke tests).
-- Add browser (Playwright) tests of the dashboard, including refresh-after-review.
-- Deploy to Vercel and Render and verify no Gemini call happens on load.
+Claude Code wrote the application code, tests, validation logic and this README. Gemini generated the original SVG diagrams.

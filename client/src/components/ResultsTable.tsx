@@ -25,7 +25,7 @@ export function ResultsTable({ results, reviews, onSave }: Props) {
   }
   return (
     <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-      <table className="min-w-full divide-y divide-stone-200 text-left text-sm">
+      <table className="min-w-[1200px] divide-y divide-stone-200 text-left text-sm">
         <thead className="bg-stone-50 text-xs uppercase tracking-wide text-stone-500">
           <tr>
             <th className="px-3 py-2">Concept</th>
@@ -50,11 +50,11 @@ export function ResultsTable({ results, reviews, onSave }: Props) {
                   <span className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[11px] ring-1 ${STATUS_STYLE[r.status]}`}>{r.status}</span>
                 </td>
                 <td className="px-3 py-3 text-stone-700">{r.subject}</td>
-                <td className="w-72 px-3 py-3"><DiagramPreview svg={r.svg} title={r.concept} /></td>
-                <td className="w-80 px-3 py-3"><ValidationResults checks={r.checks} /></td>
+                <td className="w-80 min-w-[260px] px-3 py-3"><DiagramPreview svg={r.svg} title={r.concept} /></td>
+                <td className="w-96 min-w-[300px] px-3 py-3"><ValidationResults checks={r.checks} /></td>
                 <td className="px-3 py-3 text-xs text-stone-700">{r.model}</td>
                 <td className="px-3 py-3 text-xs tabular-nums text-stone-700">{r.inputTokens} / {r.outputTokens}</td>
-                <td className="px-3 py-3 text-xs tabular-nums text-stone-700">${r.estimatedCostUSD.toFixed(6)}</td>
+                <td className="px-3 py-3 text-xs tabular-nums text-stone-700">{r.estimatedCostUSD === null ? 'unavailable' : `${r.estimatedCostUSD.toFixed(6)}`}</td>
                 <td className="px-3 py-3 text-xs tabular-nums text-stone-700">{r.validationRetries} / {r.apiRetries}</td>
                 <td className="px-3 py-3 text-xs text-stone-700">{review?.decision ?? 'pending'}</td>
                 <td className="w-64 px-3 py-3"><ReviewActions conceptId={r.id} review={review} onSave={onSave} /></td>

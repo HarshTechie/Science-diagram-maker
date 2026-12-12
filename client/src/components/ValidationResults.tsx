@@ -8,14 +8,15 @@ const LABELS: { key: keyof Omit<ValidationChecks, 'errors'>; label: string; why:
   { key: 'hasThreeLabels', label: '3+ labels', why: 'At least three visible, non-empty text labels.' },
   { key: 'hasAnimation', label: 'Animation', why: 'A CSS or SMIL animation exists.' },
   { key: 'educationalContent', label: 'Concept content', why: 'Required terms for this concept appear in labels.' },
-  { key: 'noLayoutCollisions', label: 'No collisions', why: 'Browser geometry: no overlapping labels or intrusion into header, footer or explanation regions.' },
+  { key: 'noLayoutCollisions', label: 'No collisions', why: 'Browser geometry: no overlapping labels, labels on lines, or intrusion into header, footer or explanation regions.' },
+  { key: 'scientificAccuracy', label: 'Scientific rules', why: 'Concept-specific checks, such as 3-4-5 geometry, diameter through centre, equal currents, or particle spacing.' },
 ];
 
 export function ValidationResults({ checks }: { checks: ValidationChecks | null }) {
   if (!checks) return <p className="text-xs text-stone-500">No validation report.</p>;
   return (
     <div className="space-y-2">
-      <ul className="grid gap-1.5 sm:grid-cols-2">
+      <ul className="grid gap-1.5">
         {LABELS.map(({ key, label, why }) => {
           const value = checks[key];
           const Icon = value === true ? CheckCircle2 : value === false ? XCircle : MinusCircle;
